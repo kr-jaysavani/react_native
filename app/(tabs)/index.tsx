@@ -1,98 +1,327 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import Colors from "@/constants/colors";
+import { getDailyVerse } from "@/constants/gita-data";
+import { useProgress } from "@/contexts/ProgressContext";
+import { LinearGradient } from "expo-linear-gradient";
+import { Book, Flame, TrendingUp } from "lucide-react-native";
+import React from "react";
+import {
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+export default function TodayScreen() {
+  const insets = useSafeAreaInsets();
+  const { streak, totalPoints, readVerses, markVerseAsRead } = useProgress();
+  const dailyVerse = getDailyVerse();
+  const [isRead, setIsRead] = React.useState(false);
 
-export default function HomeScreen() {
+  const handleMarkAsRead = () => {
+    markVerseAsRead(dailyVerse.chapter, dailyVerse.verse);
+    setIsRead(true);
+  };
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <LinearGradient
+        colors={[Colors.saffron, Colors.deepSaffron, Colors.gold]}
+        style={[styles.header, { paddingTop: insets.top + 20 }]}
+      >
+        <View style={styles.headerContent}>
+          <View>
+            <Text style={styles.greeting}>Today&apos;s Wisdom</Text>
+            <Text style={styles.date}>
+              {new Date().toLocaleDateString("en-US", {
+                weekday: "long",
+                month: "long",
+                day: "numeric",
+              })}
+            </Text>
+          </View>
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        <View style={styles.statsRow}>
+          <View style={styles.statCard}>
+            <Flame color={Colors.white} size={20} />
+            <Text style={styles.statValue}>{streak}</Text>
+            <Text style={styles.statLabel}>Day Streak</Text>
+          </View>
+          <View style={styles.statCard}>
+            <Book color={Colors.white} size={20} />
+            <Text style={styles.statValue}>{readVerses}</Text>
+            <Text style={styles.statLabel}>Verses Read</Text>
+          </View>
+          <View style={styles.statCard}>
+            <TrendingUp color={Colors.white} size={20} />
+            <Text style={styles.statValue}>{totalPoints}</Text>
+            <Text style={styles.statLabel}>Points</Text>
+          </View>
+        </View>
+      </LinearGradient>
+
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={styles.contentContainer}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.verseCard}>
+          <View style={styles.verseHeader}>
+            <Text style={styles.chapterTag}>
+              Chapter {dailyVerse.chapter} • Verse {dailyVerse.verse}
+            </Text>
+          </View>
+
+          <Text style={styles.sanskrit}>{dailyVerse.sanskrit}</Text>
+
+          <Text style={styles.transliteration}>
+            {dailyVerse.transliteration}
+          </Text>
+
+          <View style={styles.divider} />
+
+          <Text style={styles.english}>{dailyVerse.english}</Text>
+
+          <View style={styles.commentaryBox}>
+            <Text style={styles.commentaryLabel}>Commentary</Text>
+            <Text style={styles.commentary}>{dailyVerse.commentary}</Text>
+          </View>
+
+          {!isRead && (
+            <TouchableOpacity
+              style={styles.markReadButton}
+              onPress={handleMarkAsRead}
+              activeOpacity={0.8}
+            >
+              <LinearGradient
+                colors={[Colors.saffron, Colors.deepSaffron]}
+                style={styles.markReadGradient}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+              >
+                <Text style={styles.markReadText}>Mark as Read</Text>
+              </LinearGradient>
+            </TouchableOpacity>
+          )}
+
+          {isRead && (
+            <View style={styles.readBadge}>
+              <Text style={styles.readBadgeText}>✓ Completed</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.quoteBox}>
+          <Text style={styles.quote}>
+            &quot;The soul is neither born, and nor does it die. It is unborn,
+            eternal, ever-existing, undying and primeval.&quot;
+          </Text>
+          <Text style={styles.quoteAuthor}>— Bhagavad Gita 2.20</Text>
+        </View>
+
+        <View style={{ height: 40 }} />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: Colors.lightCream,
   },
-  stepContainer: {
-    gap: 8,
+  header: {
+    paddingHorizontal: 20,
+    paddingBottom: 30,
+    borderBottomLeftRadius: 32,
+    borderBottomRightRadius: 32,
+    ...Platform.select({
+      ios: {
+        shadowColor: Colors.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 8,
+      },
+      web: {
+        shadowColor: Colors.shadow,
+        shadowOffset: { width: 0, height: 4 },
+        shadowOpacity: 0.15,
+        shadowRadius: 8,
+      },
+    }),
+  },
+  headerContent: {
+    flexDirection: "row" as const,
+    justifyContent: "space-between" as const,
+    alignItems: "center" as const,
+    marginBottom: 24,
+  },
+  greeting: {
+    fontSize: 28,
+    fontWeight: "700" as const,
+    color: Colors.white,
+    marginBottom: 4,
+  },
+  date: {
+    fontSize: 14,
+    color: Colors.white,
+    opacity: 0.9,
+  },
+  statsRow: {
+    flexDirection: "row" as const,
+    justifyContent: "space-between" as const,
+    gap: 12,
+  },
+  statCard: {
+    flex: 1,
+    backgroundColor: "rgba(255, 255, 255, 0.2)" as const,
+    borderRadius: 16,
+    padding: 16,
+    alignItems: "center" as const,
+    gap: 6,
+  },
+  statValue: {
+    fontSize: 24,
+    fontWeight: "700" as const,
+    color: Colors.white,
+    marginTop: 4,
+  },
+  statLabel: {
+    fontSize: 11,
+    color: Colors.white,
+    opacity: 0.9,
+    fontWeight: "600" as const,
+  },
+  content: {
+    flex: 1,
+  },
+  contentContainer: {
+    padding: 20,
+  },
+  verseCard: {
+    backgroundColor: Colors.white,
+    borderRadius: 24,
+    padding: 24,
+    ...Platform.select({
+      ios: {
+        shadowColor: Colors.shadow,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+      },
+      android: {
+        elevation: 4,
+      },
+      web: {
+        shadowColor: Colors.shadow,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 8,
+      },
+    }),
+  },
+  verseHeader: {
+    marginBottom: 16,
+  },
+  chapterTag: {
+    fontSize: 12,
+    fontWeight: "700" as const,
+    color: Colors.saffron,
+    textTransform: "uppercase" as const,
+    letterSpacing: 0.5,
+  },
+  sanskrit: {
+    fontSize: 20,
+    lineHeight: 32,
+    color: Colors.indigo,
+    marginBottom: 12,
+    fontWeight: "600" as const,
+  },
+  transliteration: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: Colors.textLight,
+    fontStyle: "italic" as const,
+    marginBottom: 20,
+  },
+  divider: {
+    height: 1,
+    backgroundColor: Colors.divider,
+    marginVertical: 20,
+  },
+  english: {
+    fontSize: 16,
+    lineHeight: 26,
+    color: Colors.text,
+    marginBottom: 20,
+  },
+  commentaryBox: {
+    backgroundColor: Colors.lightCream,
+    borderRadius: 16,
+    padding: 16,
+    marginBottom: 20,
+  },
+  commentaryLabel: {
+    fontSize: 12,
+    fontWeight: "700" as const,
+    color: Colors.gold,
+    textTransform: "uppercase" as const,
+    letterSpacing: 0.5,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  commentary: {
+    fontSize: 14,
+    lineHeight: 22,
+    color: Colors.textLight,
+  },
+  markReadButton: {
+    borderRadius: 16,
+    overflow: "hidden" as const,
+  },
+  markReadGradient: {
+    paddingVertical: 16,
+    alignItems: "center" as const,
+  },
+  markReadText: {
+    fontSize: 16,
+    fontWeight: "700" as const,
+    color: Colors.white,
+  },
+  readBadge: {
+    backgroundColor: Colors.lightCream,
+    borderRadius: 16,
+    paddingVertical: 16,
+    alignItems: "center" as const,
+    borderWidth: 2,
+    borderColor: Colors.gold,
+  },
+  readBadgeText: {
+    fontSize: 16,
+    fontWeight: "700" as const,
+    color: Colors.gold,
+  },
+  quoteBox: {
+    marginTop: 20,
+    padding: 24,
+    backgroundColor: Colors.indigo,
+    borderRadius: 24,
+  },
+  quote: {
+    fontSize: 16,
+    lineHeight: 26,
+    color: Colors.white,
+    fontStyle: "italic" as const,
+    marginBottom: 12,
+  },
+  quoteAuthor: {
+    fontSize: 14,
+    color: Colors.gold,
+    fontWeight: "600" as const,
   },
 });
